@@ -1,20 +1,80 @@
 # StockWise — Inventory Forecasting & Purchase Management
 
-Java 21, Spring Boot 3.5.8, MySQL, JPA, Spring Security JWT, React and Recharts. Admin creates suppliers, products and purchase orders; staff and admin record stock movements. Receiving an order updates stock atomically. Forecast uses a simple 30-day moving average, not machine learning; suggested purchase ignores open orders. Stock-out represents demand. Demo uses schema auto-update; not production hardened.
+## Overview
 
-## Windows setup
-Create `inventory_db` in MySQL. Copy `.mvn`, `mvnw` and `mvnw.cmd` from your previous working project into this folder if missing.
+StockWise is a full-stack inventory application for tracking stock movements, managing suppliers and purchase orders, and estimating future stock requirements.
+
+## Features
+
+- Supplier and product management
+- Purchase order creation and receipt
+- Stock-in and stock-out recording
+- Atomic stock updates when receiving purchase orders
+- Admin and staff access roles
+- Demand forecasting using a 30-day moving average
+
+## Technology Stack
+
+Java 21, Spring Boot 3.5.8, Spring Security, JWT, JPA, MySQL, React, Recharts, Maven.
+
+## Local Setup (Windows)
+
+Prerequisites: Java 21, MySQL, Node.js and npm, Maven or Maven Wrapper, Git.
+
+Create the database in MySQL:
+
+```sql
+CREATE DATABASE IF NOT EXISTS inventory_db;
+```
+
+From the repository root, configure the environment and start the backend in PowerShell:
+
 ```powershell
-.\mvnw.cmd clean test
 $env:DB_URL='jdbc:mysql://localhost:3306/inventory_db'
 $env:DB_USER='root'
-$env:DB_PASSWORD=Read-Host 'MySQL password' -MaskInput
+$env:DB_PASSWORD=[System.Net.NetworkCredential]::new('',([System.Net.NetworkCredential]::new('',(Read-Host 'MySQL password' -AsSecureString)).Password -AsSecureString)).Password
 $env:JWT_SECRET=[guid]::NewGuid().ToString()+[guid]::NewGuid().ToString()
 $env:ADMIN_PASSWORD=Read-Host 'Choose admin password' -MaskInput
 $env:STAFF_PASSWORD=Read-Host 'Choose staff password' -MaskInput
 .\mvnw.cmd spring-boot:run
 ```
-In another terminal: `cd frontend`, `npm.cmd install`, `npm.cmd run dev`. Open http://localhost:5175. Backend port 8082. Login as admin@example.com or staff@example.com with chosen passwords (seeded only on first startup).
 
-## Manual verification
-Create supplier and product; stock in 100, stock out 30; verify 70 remaining and forecast 7 units. Attempt excessive stock-out (must fail). Create purchase for 20, receive it, verify 90 stock and duplicate receipt rejected. Login as staff and confirm admin actions are forbidden. Run `npm.cmd run build` in frontend. Never commit credentials.
+Use installed Maven (`mvn`) if the Maven Wrapper is unavailable, or `.\mvnw.cmd` in place of `mvn` if the wrapper is present.
+
+Demo accounts: `admin@example.com` and `staff@example.com`. Passwords are assigned when the accounts are first created. Use strong, distinct passwords and never commit credentials or JWT secrets. Changing the JWT secret invalidates existing tokens.
+
+In a separate terminal, start the frontend:
+
+```powershell
+cd frontend
+npm.cmd install
+npm.cmd run dev
+```
+
+Frontend: http://localhost:5175. Backend: http://localhost:8082.
+
+## Testing
+
+Run backend tests from the repository root:
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+Build the frontend from the `frontend` directory:
+
+```powershell
+npm.cmd run build
+```
+
+### Manual verification
+
+Create a supplier and product. Record 100 units in and 30 out; verify 70 remain and the example forecast is 7 units. Check that excessive stock-out is rejected. Receive a purchase order for 20 units and verify 90 remain and duplicate receipt is rejected. Verify staff cannot perform admin-only actions.
+
+## Current Limitations
+
+Forecasting uses a simple moving average, not machine learning. Stock-out is treated as demand, and suggested purchases do not account for open orders. Hibernate schema auto-update is intended for local development. The application is a portfolio prototype, not production hardened.
+
+## Author
+
+Gopal Krishna Garnaik — [GitHub](https://github.com/gkgarnaik)
